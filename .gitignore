@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+backend/function.zip
+backend/pymysql/
+backend/PyMySQL*.dist-info/
+.DS_Store
