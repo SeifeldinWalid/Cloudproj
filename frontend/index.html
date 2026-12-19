@@ -1,0 +1,2412 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oriel · Smart Student Expense Manager</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            ink: '#090b10',
+            periwinkle: '#8ca3ff',
+            cornflower: '#738dff',
+            tangerine: '#f59e42',
+            crimson: '#ff4d67',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js v4 via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #090b10;
+      color: #f7f8fc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Ambient Oriel Glass-and-Ink Background */
+    .oriel-canvas {
+      background-color: #090b10;
+      background-image:
+        radial-gradient(ellipse 65% 55% at 15% 0%, rgba(39, 68, 212, 0.42) 0%, rgba(21, 35, 110, 0.18) 45%, transparent 75%),
+        radial-gradient(ellipse 40% 35% at 92% 95%, rgba(168, 102, 42, 0.14) 0%, transparent 70%);
+      background-attachment: fixed;
+    }
+
+    /* Frosted Dark Glass Card */
+    .glass-card {
+      background: rgba(17, 20, 29, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+      border-radius: 18px;
+    }
+
+    .glass-sidebar {
+      background: rgba(13, 16, 24, 0.78);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    /* Brushed Metallic Virtual Card */
+    .virtual-card-surface {
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(140, 163, 255, 0.10) 100%),
+        rgba(22, 26, 38, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 30px -10px rgba(0, 0, 0, 0.65);
+      border-radius: 16px;
+    }
+
+    /* Micro Uppercase Labels */
+    .micro-label {
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #5e667b;
+      font-weight: 600;
+    }
+
+    /* Tabular Numeric Alignment */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Signature Pure White Primary Pill CTA */
+    .btn-primary-pill {
+      background: #ffffff;
+      color: #090b10;
+      border-radius: 999px;
+      font-weight: 600;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-primary-pill:hover:not(:disabled) {
+      background: #f1f4ff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.16);
+    }
+    .btn-primary-pill:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .btn-primary-pill:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Secondary Dark Glass Pill */
+    .btn-glass-pill {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      color: #e5e8f0;
+      border-radius: 999px;
+      font-weight: 500;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    .btn-glass-pill:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Dark Glass Input */
+    .glass-input {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #f7f8fc;
+      border-radius: 12px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .glass-input::placeholder {
+      color: #5e667b;
+    }
+    .glass-input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(140, 163, 255, 0.55);
+      box-shadow: 0 0 0 3px rgba(140, 163, 255, 0.14);
+    }
+
+    /* Native date/month picker dark icon tweak */
+    input[type="month"]::-webkit-calendar-picker-indicator,
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85) brightness(1.1);
+      cursor: pointer;
+    }
+
+    /* Sidebar nav active pill */
+    .nav-item {
+      color: #8f96aa;
+      border-radius: 11px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #f7f8fc;
+    }
+    .nav-item.active {
+      background: rgba(140, 163, 255, 0.14);
+      color: #f7f8fc;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .nav-item.active svg {
+      color: #8ca3ff;
+    }
+
+    /* Category Pill Selector */
+    .cat-pill {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #8f96aa;
+      border-radius: 999px;
+      transition: all 0.15s ease;
+    }
+    .cat-pill:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #f7f8fc;
+    }
+    .cat-pill.selected {
+      background: rgba(140, 163, 255, 0.18);
+      border-color: rgba(140, 163, 255, 0.55);
+      color: #ffffff;
+    }
+
+    /* Skeleton Shimmer */
+    @keyframes shimmerDark {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton-dark {
+      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.04) 75%);
+      background-size: 200% 100%;
+      animation: shimmerDark 1.5s infinite linear;
+    }
+
+    /* Toast animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastIn 0.2s ease-out forwards;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+  </style>
+</head>
+<body class="oriel-canvas min-h-screen text-[#f7f8fc] selection:bg-periwinkle/30 selection:text-white overflow-x-hidden">
+
+  <!-- ==================== MOBILE SIDEBAR BACKDROP ==================== -->
+  <div id="sidebarBackdrop" class="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm hidden lg:hidden" aria-hidden="true"></div>
+
+  <!-- ==================== APP SHELL ==================== -->
+  <div class="min-h-screen flex">
+
+    <!-- ==================== LEFT GLASS SIDEBAR (240px) ==================== -->
+    <aside
+      id="sidebar"
+      class="glass-sidebar fixed lg:sticky top-0 left-0 z-50 h-screen w-[248px] shrink-0 flex flex-col justify-between p-4 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out overflow-y-auto"
+    >
+      <div class="space-y-5">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between px-1.5 pt-1">
+          <div class="flex items-center gap-2.5">
+            <!-- Minimalist 4-pane window SVG logo mark -->
+            <div class="w-8 h-8 rounded-lg bg-white/[0.08] border border-white/[0.12] flex items-center justify-center text-white">
+              <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="6" height="6" rx="1.5" />
+                <rect x="11.5" y="2.5" width="6" height="6" rx="1.5" />
+                <rect x="2.5" y="11.5" width="6" height="6" rx="1.5" />
+                <rect x="11.5" y="11.5" width="6" height="6" rx="1.5" />
+              </svg>
+            </div>
+            <div>
+              <span class="text-sm font-bold tracking-tight text-white">Oriel</span>
+              <span class="block text-[10px] font-medium text-[#8f96aa] -mt-0.5">Student Cloud</span>
+            </div>
+          </div>
+
+          <!-- Close button on mobile -->
+          <button id="closeSidebarBtn" type="button" class="lg:hidden p-1.5 rounded-lg text-[#8f96aa] hover:text-white hover:bg-white/10" aria-label="Close navigation">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Workspace Card -->
+        <div class="rounded-2xl bg-white/[0.045] border border-white/[0.08] p-2.5 flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#5b7cff] to-[#3b54d4] text-white font-bold text-xs flex items-center justify-center shadow-inner shrink-0">
+            SE
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-white truncate">Smart Expense</div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="sidebarLiveDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"></span>
+              <span id="sidebarLiveText" class="text-[10.5px] text-[#8f96aa] truncate">AWS Serverless · us-east-1</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- WORKSPACE Navigation -->
+        <div>
+          <div class="micro-label px-2.5 mb-2">Workspace</div>
+          <nav class="space-y-1" aria-label="Primary Navigation">
+            <button type="button" data-view="overview" class="nav-item active w-full flex items-center gap-2.5 px-2.5 py-2 text-[13px] font-medium text-left">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+              </svg>
+              <span>Overview</span>
+            </button>
+
+            <button type="button" data-view="transactions" class="nav-item w-full flex items-center justify-between px-2.5 py-2 text-[13px] font-medium text-left">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+                </svg>
+                <span>Transactions</span>
+              </span>
+              <span id="navTxCount" class="text-[10.5px] font-semibold tabular-nums px-1.5 py-0.5 rounded-full bg-white/[0.08] text-[#c7cde0]">0</span>
+            </button>
+
+            <button type="button" data-view="budgets" class="nav-item w-full flex items-center justify-between px-2.5 py-2 text-[13px] font-medium text-left">
+              <span class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Budgets</span>
+              </span>
+              <span id="navBudgetAlertDot" class="hidden w-2 h-2 rounded-full bg-[#ff4d67] shadow-[0_0_8px_rgba(255,77,103,0.9)]"></span>
+            </button>
+
+            <button type="button" data-view="reports" class="nav-item w-full flex items-center gap-2.5 px-2.5 py-2 text-[13px] font-medium text-left">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+              </svg>
+              <span>Reports</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- CATEGORIES (Pinned Cards style) -->
+        <div>
+          <div class="flex items-center justify-between px-2.5 mb-2">
+            <span class="micro-label">Categories</span>
+            <button id="clearSidebarCatBtn" type="button" class="hidden text-[10px] text-[#8ca3ff] hover:underline">Reset</button>
+          </div>
+          <div id="sidebarCategories" class="space-y-1">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Usage Widget & Footer -->
+      <div class="space-y-3 pt-5 mt-5 border-t border-white/[0.06]">
+        <!-- Month Utilization Widget (Oriel NOVEMBER CLOSE style) -->
+        <div class="rounded-2xl bg-white/[0.04] border border-white/[0.08] p-3">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span id="sidebarUsageMonth" class="micro-label text-[#8f96aa]">DEC 2026 USAGE</span>
+            <span id="sidebarUsagePct" class="text-xs font-bold tabular-nums text-white">0%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+            <div id="sidebarUsageBar" class="h-full rounded-full transition-all duration-500 bg-[#8ca3ff]" style="width: 0%"></div>
+          </div>
+          <p id="sidebarUsageSub" class="text-[11px] text-[#8f96aa] mt-2 truncate tabular-nums">
+            EGP 0.00 remaining
+          </p>
+        </div>
+
+        <!-- Live / Demo Toggle + Refresh -->
+        <div class="flex items-center gap-1.5">
+          <button
+            id="demoToggleBtn"
+            type="button"
+            class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] text-[11px] font-medium text-[#c7cde0] transition"
+            title="Switch between Live AWS Lambda API and Local Demo Mode"
+          >
+            <span id="demoToggleDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="demoToggleLabel">Mode: AWS Live</span>
+          </button>
+          <button
+            id="sidebarRefreshBtn"
+            type="button"
+            class="p-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] text-[#8f96aa] hover:text-white transition"
+            title="Refresh data"
+            aria-label="Refresh dashboard data"
+          >
+            <svg id="sidebarRefreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Student Profile Footer -->
+        <div class="flex items-center gap-2.5 px-1.5 pt-1">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#f59e42] to-[#e06b3f] text-[#090b10] font-bold text-xs flex items-center justify-center shrink-0">
+            ST
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-white truncate">Student Account</div>
+            <div class="text-[10.5px] text-[#5e667b] truncate">AWS Learner Lab</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- ==================== TOP HEADER BAR ==================== -->
+      <header class="sticky top-0 z-30 px-4 sm:px-6 lg:px-8 py-4 bg-[#090b10]/60 backdrop-blur-xl border-b border-white/[0.05]">
+        <div class="max-w-[1380px] mx-auto flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3.5">
+
+          <!-- Left: Mobile Hamburger + Greeting -->
+          <div class="flex items-center gap-3">
+            <button
+              id="openSidebarBtn"
+              type="button"
+              class="lg:hidden p-2 rounded-xl bg-white/[0.06] border border-white/[0.09] text-white hover:bg-white/[0.12]"
+              aria-label="Open navigation"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+              </svg>
+            </button>
+
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h1 id="greetingTitle" class="text-lg sm:text-xl font-bold tracking-tight text-white">
+                  Good morning, Student
+                </h1>
+                <!-- Live AWS Status Pill -->
+                <span id="headerStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  <span>AWS Live · us-east-1</span>
+                </span>
+              </div>
+              <p id="greetingSubtitle" class="text-xs sm:text-[13px] text-[#8f96aa] mt-0.5">
+                Here's how your allowance is tracking in December 2026.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Search, Month Picker, Export CSV, + Log Expense -->
+          <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <!-- Global Search -->
+            <div class="relative flex-1 sm:flex-initial min-w-[170px] sm:w-52">
+              <svg class="w-3.5 h-3.5 text-[#5e667b] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+              <input
+                type="text"
+                id="globalSearchInput"
+                placeholder="Search expenses..."
+                class="glass-input w-full pl-9 pr-3 py-2 text-xs rounded-full"
+              />
+            </div>
+
+            <!-- Month Selector -->
+            <div class="glass-input flex items-center px-3 py-1.5 rounded-full">
+              <input
+                type="month"
+                id="monthSelector"
+                value="2026-12"
+                aria-label="Select month"
+                class="bg-transparent text-xs font-medium text-white focus:outline-none cursor-pointer tabular-nums"
+              />
+            </div>
+
+            <!-- Export CSV -->
+            <button
+              id="exportCsvBtn"
+              type="button"
+              class="btn-glass-pill inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              <span class="hidden sm:inline">Export</span>
+            </button>
+
+            <!-- Primary CTA: + Log Expense -->
+            <button
+              id="openLogModalBtn"
+              type="button"
+              class="btn-primary-pill inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              <span>Log Expense</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==================== MAIN WORKSPACE CONTAINER ==================== -->
+      <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6">
+        <div class="max-w-[1380px] mx-auto space-y-5">
+
+          <!-- ==================== ALERT BANNERS SLOT ==================== -->
+          <div id="bannersSlot" class="space-y-3" aria-live="polite">
+
+            <!-- 1. API Offline Non-Blocking Banner -->
+            <div id="apiOfflineBanner" class="hidden glass-card border-rose-500/35 bg-rose-950/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="p-2 rounded-xl bg-rose-500/20 text-rose-300 shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="text-xs sm:text-sm font-semibold text-white">AWS Lambda API Unreachable</h2>
+                  <p id="apiOfflineMsg" class="text-xs text-rose-200/80 mt-0.5">
+                    Could not reach the live backend. Your AWS Academy Learner Lab sandbox may be paused.
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button id="retryLiveBtn" type="button" class="btn-glass-pill px-3.5 py-1.5 text-xs">Retry Live</button>
+                <button id="switchToDemoBtn" type="button" class="btn-primary-pill px-3.5 py-1.5 text-xs">Switch to Demo Mode</button>
+              </div>
+            </div>
+
+            <!-- 2. Amazon SNS Alert Triggered Banner (Dismissible) -->
+            <div id="snsAlertBanner" class="hidden glass-card border-[#ff4d67]/50 bg-gradient-to-r from-[#ff4d67]/20 via-[#f59e42]/12 to-transparent p-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <div class="p-2 rounded-xl bg-[#ff4d67]/25 text-[#ff8da0] shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h2 class="text-sm font-bold text-white">80% Budget Threshold Reached — Automated alert email sent via Amazon SNS</h2>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#ff4d67] text-white">SNS Active</span>
+                    </div>
+                    <p class="text-xs text-[#d6dae8] mt-1">
+                      Your monthly spending has crossed 80% of your allowance. Amazon SNS (<span class="font-medium text-white">ExpenseAlerts</span>) has dispatched an email notification.
+                    </p>
+                  </div>
+                </div>
+                <button id="dismissSnsBtn" type="button" class="p-1.5 rounded-lg text-[#d6dae8] hover:text-white hover:bg-white/10 transition shrink-0" aria-label="Dismiss SNS alert">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Persistent >= 80% Budget Warning Bar -->
+            <div id="persistentWarningBanner" class="hidden glass-card border-[#ef4444]/40 bg-[#ef4444]/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-[#ef4444] shadow-[0_0_10px_#ef4444]"></span>
+                <p id="persistentWarningText" class="text-xs sm:text-[13px] font-medium text-rose-100 tabular-nums"></p>
+              </div>
+              <button type="button" data-view-jump="budgets" class="text-xs font-semibold text-[#8ca3ff] hover:underline">
+                Adjust Allowance &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- =================================================================== -->
+          <!-- VIEW 1: OVERVIEW (ORIEL 12-COLUMN BENTO GRID)                       -->
+          <!-- =================================================================== -->
+          <section id="view-overview" class="view-section space-y-5">
+
+            <!-- ROW 1: Hero Total Spend (8 cols) + Quick Log Expense (4 cols) -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+
+              <!-- 1. HERO TOTAL SPEND CARD (8 cols) -->
+              <div class="xl:col-span-8 glass-card p-5 sm:p-6 flex flex-col justify-between gap-5">
+                <!-- Top Row: Title + Allowance/Remaining -->
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                  <div>
+                    <div class="micro-label">Total Spend</div>
+                    <div id="heroMonthLabel" class="text-xs text-[#8f96aa] mt-0.5">December 2026</div>
+
+                    <!-- Hero Amount -->
+                    <div class="mt-3 flex flex-wrap items-baseline gap-3">
+                      <div id="heroSpendSkeleton" class="skeleton-dark h-10 w-56 rounded-xl"></div>
+                      <div id="heroSpendValue" class="hidden text-3xl sm:text-4xl font-bold tracking-tight text-white tabular-nums">
+                        EGP 0.00
+                      </div>
+                      <span id="heroPercentPill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold tabular-nums bg-[#8ca3ff]/15 text-[#8ca3ff] border border-[#8ca3ff]/25">
+                        0.0% of allowance
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Right Metrics (Oriel FORECAST / BUDGET LEFT style) -->
+                  <div class="flex items-center gap-6 sm:gap-8 sm:text-right pt-1">
+                    <div>
+                      <div class="micro-label">Allowance</div>
+                      <div id="heroAllowanceValue" class="text-base sm:text-lg font-semibold text-white tabular-nums mt-1">
+                        EGP 0.00
+                      </div>
+                    </div>
+                    <div>
+                      <div class="micro-label">Remaining</div>
+                      <div id="heroRemainingValue" class="text-base sm:text-lg font-semibold text-emerald-400 tabular-nums mt-1">
+                        EGP 0.00
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Budget Utilization Progress Bar with 80% SNS Marker -->
+                <div>
+                  <div class="flex items-center justify-between text-[11px] text-[#8f96aa] mb-1.5">
+                    <span>Budget utilization</span>
+                    <span class="tabular-nums">80% SNS Alert Threshold</span>
+                  </div>
+                  <div class="relative py-1">
+                    <div class="w-full h-2 rounded-full bg-white/[0.07] overflow-hidden">
+                      <div id="heroProgressBar" class="h-full rounded-full transition-all duration-500 bg-[#8ca3ff]" style="width: 0%"></div>
+                    </div>
+                    <!-- 80% Vertical Tick Marker -->
+                    <div class="absolute top-0 bottom-0 left-[80%] -translate-x-1/2 w-[2px] bg-white/45 rounded-full pointer-events-none" title="80% Amazon SNS Alert Threshold"></div>
+                  </div>
+                </div>
+
+                <!-- Daily Spending Bar Chart (Oriel Hero Chart Homage) -->
+                <div class="relative h-44 sm:h-48 w-full">
+                  <canvas id="dailyBarChart" aria-label="Daily spending bar chart"></canvas>
+                </div>
+
+                <!-- Bottom 5-Column Category Summary Strip -->
+                <div id="heroCategoryStrip" class="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-3 border-t border-white/[0.06]">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+              <!-- 2. QUICK LOG EXPENSE CARD (4 cols - Oriel Needs Approval Style) -->
+              <div class="xl:col-span-4 glass-card p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-4">
+                    <div>
+                      <div class="micro-label">Log New Expense</div>
+                      <h2 class="text-sm font-semibold text-white mt-0.5">Quick entry to RDS MySQL</h2>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/[0.06] text-[#8f96aa] border border-white/[0.08]">
+                      POST /expenses
+                    </span>
+                  </div>
+
+                  <form id="quickExpenseForm" class="space-y-3.5">
+                    <!-- Amount + Date -->
+                    <div class="grid grid-cols-2 gap-3">
+                      <div>
+                        <label for="qAmount" class="block text-[11px] font-medium text-[#8f96aa] mb-1">Amount (EGP)</label>
+                        <input
+                          type="number"
+                          id="qAmount"
+                          step="0.01"
+                          min="0.01"
+                          required
+                          placeholder="250.00"
+                          class="glass-input w-full px-3 py-2 text-sm tabular-nums"
+                        />
+                      </div>
+                      <div>
+                        <label for="qDate" class="block text-[11px] font-medium text-[#8f96aa] mb-1">Date</label>
+                        <input
+                          type="date"
+                          id="qDate"
+                          value="2026-12-19"
+                          required
+                          class="glass-input w-full px-2.5 py-2 text-xs tabular-nums"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Category Pill Selector -->
+                    <div>
+                      <span class="block text-[11px] font-medium text-[#8f96aa] mb-1.5">Category</span>
+                      <div id="qCategoryPills" class="flex flex-wrap gap-1.5">
+                        <!-- Rendered dynamically -->
+                      </div>
+                      <input type="hidden" id="qCategory" value="Food" />
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                      <label for="qDescription" class="block text-[11px] font-medium text-[#8f96aa] mb-1">Description <span class="text-[#5e667b]">(optional)</span></label>
+                      <input
+                        type="text"
+                        id="qDescription"
+                        maxlength="120"
+                        placeholder="Cafeteria lunch, textbook, Uber..."
+                        class="glass-input w-full px-3 py-2 text-xs"
+                      />
+                    </div>
+
+                    <!-- Action Row -->
+                    <div class="flex items-center gap-2.5 pt-2">
+                      <button
+                        type="submit"
+                        id="qSubmitBtn"
+                        class="btn-primary-pill flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs"
+                      >
+                        <svg id="qSpinner" class="hidden animate-spin w-3.5 h-3.5 text-[#090b10]" fill="none" viewBox="0 0 24 24">
+                          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                        </svg>
+                        <span id="qSubmitText">Log Expense</span>
+                      </button>
+                      <button
+                        type="button"
+                        id="qClearBtn"
+                        class="btn-glass-pill py-2.5 px-4 text-xs"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </form>
+                </div>
+
+                <p class="text-[11px] text-[#5e667b] mt-4 pt-3 border-t border-white/[0.06]">
+                  Crossing 80% of your monthly allowance automatically triggers an <span class="text-[#8f96aa]">Amazon SNS</span> email alert.
+                </p>
+              </div>
+            </div>
+
+            <!-- ROW 2: Expense History Table (8 cols) + Right Stack (4 cols: Spending Breakdown + Virtual Allowance Card) -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+              <!-- 3. EXPENSE HISTORY TABLE CARD (8 cols) -->
+              <div class="xl:col-span-8 glass-card overflow-hidden">
+                <div class="p-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06]">
+                  <div class="flex items-center gap-2.5">
+                    <h2 class="text-sm sm:text-base font-semibold text-white">Expense history</h2>
+                    <span id="overviewTableCount" class="px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums bg-white/[0.07] text-[#c7cde0]">0</span>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <select id="overviewCategoryFilter" class="glass-input px-3 py-1.5 text-xs rounded-full cursor-pointer" aria-label="Filter by category">
+                      <option value="ALL" class="bg-[#11141d]">All categories</option>
+                      <option value="Food" class="bg-[#11141d]">Food</option>
+                      <option value="Rent" class="bg-[#11141d]">Rent</option>
+                      <option value="Books" class="bg-[#11141d]">Books</option>
+                      <option value="Transport" class="bg-[#11141d]">Transport</option>
+                      <option value="Other" class="bg-[#11141d]">Other</option>
+                    </select>
+                    <button type="button" data-view-jump="transactions" class="btn-glass-pill px-3 py-1.5 text-xs">
+                      View all
+                    </button>
+                  </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="border-b border-white/[0.06] text-[10.5px] font-semibold uppercase tracking-wider text-[#5e667b]">
+                        <th class="py-3 px-5">Description</th>
+                        <th class="py-3 px-4">Category</th>
+                        <th class="py-3 px-4">Date</th>
+                        <th class="py-3 px-4 text-right">Amount</th>
+                        <th class="py-3 px-5 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="overviewTableBody" class="divide-y divide-white/[0.05] text-xs sm:text-[13px]">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <div id="overviewTableEmpty" class="hidden py-12 px-4 text-center">
+                  <p class="text-sm font-medium text-white">No expenses recorded yet</p>
+                  <p class="text-xs text-[#8f96aa] mt-1">Log an expense using the Quick Entry card or switch months.</p>
+                </div>
+              </div>
+
+              <!-- RIGHT STACK (4 cols): Spending Breakdown + Virtual Card -->
+              <div class="xl:col-span-4 space-y-5">
+
+                <!-- 4. VISUAL SPENDING BREAKDOWN CARD -->
+                <div class="glass-card p-5">
+                  <div class="flex items-center justify-between gap-2 mb-4">
+                    <div>
+                      <div class="micro-label">Spending Breakdown</div>
+                      <h2 class="text-sm font-semibold text-white mt-0.5">By category</h2>
+                    </div>
+
+                    <!-- Segmented Pill Toggle -->
+                    <div class="inline-flex p-0.5 rounded-full bg-white/[0.06] border border-white/[0.08]">
+                      <button type="button" id="btnOverviewDoughnut" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-[#090b10] transition">
+                        Doughnut
+                      </button>
+                      <button type="button" id="btnOverviewPie" class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#8f96aa] hover:text-white transition">
+                        Pie
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Empty State -->
+                  <div id="overviewChartEmpty" class="hidden py-8 text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-white/[0.05] border border-white/[0.08] flex items-center justify-center mx-auto mb-3 text-[#5e667b]">
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" />
+                      </svg>
+                    </div>
+                    <p class="text-xs font-medium text-white">No category data yet</p>
+                    <p class="text-[11px] text-[#8f96aa] mt-0.5">Log an expense to populate this chart.</p>
+                  </div>
+
+                  <!-- Chart & Budget Share Bars -->
+                  <div id="overviewChartWrap" class="space-y-4">
+                    <div class="relative h-48 w-full flex items-center justify-center">
+                      <canvas id="overviewCategoryChart" aria-label="Spending by category chart"></canvas>
+                      <!-- Center Overlay for Doughnut -->
+                      <div id="doughnutCenterOverlay" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                        <span class="micro-label">Spent</span>
+                        <span id="doughnutCenterAmount" class="text-sm font-bold text-white tabular-nums mt-0.5">EGP 0</span>
+                        <span id="doughnutCenterCats" class="text-[10px] text-[#8f96aa]">0 categories</span>
+                      </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-white/[0.06]">
+                      <div class="micro-label mb-2.5">Budget Share</div>
+                      <div id="overviewBudgetShareBars" class="space-y-2.5">
+                        <!-- Dynamically populated -->
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 5. MONTHLY ALLOWANCE VIRTUAL CARD (Oriel Brushed Metallic Card) -->
+                <div class="glass-card p-5 space-y-4">
+                  <div class="flex items-center justify-between">
+                    <span class="micro-label">Monthly Allowance</span>
+                    <span class="micro-label text-[#8ca3ff]">Virtual</span>
+                  </div>
+
+                  <!-- Brushed Metallic Surface -->
+                  <div class="virtual-card-surface p-4 space-y-5">
+                    <div class="flex items-center justify-between">
+                      <div class="w-8 h-8 rounded-lg bg-white/[0.1] border border-white/[0.14] flex items-center justify-center text-white">
+                        <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75">
+                          <rect x="2.5" y="2.5" width="6" height="6" rx="1.5" />
+                          <rect x="11.5" y="2.5" width="6" height="6" rx="1.5" />
+                          <rect x="2.5" y="11.5" width="6" height="6" rx="1.5" />
+                          <rect x="11.5" y="11.5" width="6" height="6" rx="1.5" />
+                        </svg>
+                      </div>
+                      <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-white/[0.12] text-white border border-white/[0.16]">
+                        Active
+                      </span>
+                    </div>
+
+                    <div>
+                      <div class="text-[11px] text-[#a7b0c8]">Monthly Allowance</div>
+                      <div id="virtualCardAllowance" class="text-2xl font-bold text-white tabular-nums tracking-tight mt-0.5">
+                        EGP 5,000.00
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-[11px] text-[#c7cde0]">
+                      <span>Student Budget</span>
+                      <span id="virtualCardMonth" class="tabular-nums font-medium">2026-12</span>
+                    </div>
+                  </div>
+
+                  <!-- Usage Readout & Bar -->
+                  <div>
+                    <div class="flex items-center justify-between text-[11px] mb-1.5">
+                      <span class="text-[#8f96aa]">Used of allowance</span>
+                      <span id="virtualCardUsageText" class="text-white font-medium tabular-nums">EGP 0 of EGP 0</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+                      <div id="virtualCardBar" class="h-full rounded-full transition-all duration-500 bg-[#8ca3ff]" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <!-- Integrated Set Allowance Form -->
+                  <form id="virtualBudgetForm" class="flex items-center gap-2 pt-1">
+                    <input
+                      type="number"
+                      id="virtualAllowanceInput"
+                      step="0.01"
+                      min="0"
+                      required
+                      placeholder="5000.00"
+                      aria-label="Set monthly allowance"
+                      class="glass-input flex-1 px-3 py-2 text-xs tabular-nums"
+                    />
+                    <button
+                      type="submit"
+                      id="virtualBudgetSaveBtn"
+                      class="btn-primary-pill px-4 py-2 text-xs shrink-0"
+                    >
+                      Save
+                    </button>
+                  </form>
+                </div>
+
+              </div>
+            </div>
+          </section>
+
+          <!-- =================================================================== -->
+          <!-- VIEW 2: TRANSACTIONS (FULL HISTORY, SORTING & FILTERING)            -->
+          <!-- =================================================================== -->
+          <section id="view-transactions" class="view-section hidden space-y-5">
+            <!-- Summary Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="glass-card p-4">
+                <div class="micro-label">Filtered Expenses</div>
+                <div id="txStatCount" class="text-2xl font-bold text-white tabular-nums mt-1">0</div>
+              </div>
+              <div class="glass-card p-4">
+                <div class="micro-label">Filtered Total</div>
+                <div id="txStatTotal" class="text-2xl font-bold text-[#8ca3ff] tabular-nums mt-1">EGP 0.00</div>
+              </div>
+              <div class="glass-card p-4">
+                <div class="micro-label">Average Expense</div>
+                <div id="txStatAvg" class="text-2xl font-bold text-white tabular-nums mt-1">EGP 0.00</div>
+              </div>
+            </div>
+
+            <!-- Full Table Card -->
+            <div class="glass-card overflow-hidden">
+              <div class="p-5 border-b border-white/[0.06] flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-base font-semibold text-white">All Transactions</h2>
+                  <p class="text-xs text-[#8f96aa] mt-0.5">Search, filter, sort, or delete expenses for <span id="txMonthLabel" class="text-white font-medium">2026-12</span></p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="txCategoryFilter" class="glass-input px-3 py-1.5 text-xs rounded-full">
+                    <option value="ALL" class="bg-[#11141d]">All categories</option>
+                    <option value="Food" class="bg-[#11141d]">Food</option>
+                    <option value="Rent" class="bg-[#11141d]">Rent</option>
+                    <option value="Books" class="bg-[#11141d]">Books</option>
+                    <option value="Transport" class="bg-[#11141d]">Transport</option>
+                    <option value="Other" class="bg-[#11141d]">Other</option>
+                  </select>
+
+                  <select id="txSortSelect" class="glass-input px-3 py-1.5 text-xs rounded-full">
+                    <option value="date_desc" class="bg-[#11141d]">Newest first</option>
+                    <option value="date_asc" class="bg-[#11141d]">Oldest first</option>
+                    <option value="amount_desc" class="bg-[#11141d]">Highest amount</option>
+                    <option value="amount_asc" class="bg-[#11141d]">Lowest amount</option>
+                  </select>
+
+                  <button type="button" id="txExportBtn" class="btn-glass-pill px-3.5 py-1.5 text-xs">Export CSV</button>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-white/[0.06] text-[10.5px] font-semibold uppercase tracking-wider text-[#5e667b]">
+                      <th class="py-3 px-5">Description</th>
+                      <th class="py-3 px-4">Category</th>
+                      <th class="py-3 px-4">Date</th>
+                      <th class="py-3 px-4 text-right">Amount</th>
+                      <th class="py-3 px-5 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="txTableBody" class="divide-y divide-white/[0.05] text-xs sm:text-[13px]"></tbody>
+                </table>
+              </div>
+
+              <div id="txTableEmpty" class="hidden py-14 px-4 text-center">
+                <p class="text-sm font-medium text-white">No matching transactions</p>
+                <p class="text-xs text-[#8f96aa] mt-1">Try adjusting your search query or category filter.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- =================================================================== -->
+          <!-- VIEW 3: BUDGETS (ALLOWANCE EDITOR & 80% SNS TRACKER)                -->
+          <!-- =================================================================== -->
+          <section id="view-budgets" class="view-section hidden space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+              <!-- Dedicated Allowance & SNS Threshold Card -->
+              <div class="lg:col-span-7 glass-card p-6 space-y-6">
+                <div>
+                  <div class="micro-label">Allowance & SNS Controls</div>
+                  <h2 class="text-lg font-bold text-white mt-1">Monthly Budget for <span id="budgetsMonthLabel" class="text-[#8ca3ff]">2026-12</span></h2>
+                  <p class="text-xs text-[#8f96aa] mt-1">Updating your monthly allowance calls <code class="text-[#c7cde0]">POST /budget</code> and resets the Amazon SNS 80% alert flag.</p>
+                </div>
+
+                <!-- Large Threshold Visual -->
+                <div class="rounded-2xl bg-white/[0.035] border border-white/[0.07] p-5 space-y-4">
+                  <div class="flex flex-wrap items-end justify-between gap-2">
+                    <div>
+                      <div class="micro-label">Current Utilization</div>
+                      <div id="budgetsPctBig" class="text-3xl font-bold text-white tabular-nums mt-1">0.0%</div>
+                    </div>
+                    <div class="text-right">
+                      <div class="micro-label">80% SNS Trigger Amount</div>
+                      <div id="budgetsSnsTriggerAmt" class="text-base font-semibold text-[#f59e42] tabular-nums mt-1">EGP 4,000.00</div>
+                    </div>
+                  </div>
+
+                  <div class="relative py-1">
+                    <div class="w-full h-3 rounded-full bg-white/[0.08] overflow-hidden">
+                      <div id="budgetsProgressBar" class="h-full rounded-full transition-all duration-500 bg-[#8ca3ff]" style="width: 0%"></div>
+                    </div>
+                    <div class="absolute top-0 bottom-0 left-[80%] -translate-x-1/2 w-[2px] bg-white/60 rounded-full"></div>
+                  </div>
+
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+                    <div>
+                      <div class="micro-label">Spent</div>
+                      <div id="budgetsSpentVal" class="text-sm font-semibold text-white tabular-nums mt-0.5">EGP 0.00</div>
+                    </div>
+                    <div>
+                      <div class="micro-label">Remaining</div>
+                      <div id="budgetsRemainingVal" class="text-sm font-semibold text-emerald-400 tabular-nums mt-0.5">EGP 0.00</div>
+                    </div>
+                    <div>
+                      <div class="micro-label">Safe Daily Spend</div>
+                      <div id="budgetsSafeDaily" class="text-sm font-semibold text-[#8ca3ff] tabular-nums mt-0.5">EGP 0.00 / day</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Update Allowance Form -->
+                <form id="budgetsPageForm" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+                  <div class="flex-1">
+                    <label for="budgetsAllowanceInput" class="block text-xs font-medium text-[#8f96aa] mb-1.5">New Monthly Allowance (EGP)</label>
+                    <input
+                      type="number"
+                      id="budgetsAllowanceInput"
+                      step="0.01"
+                      min="0"
+                      required
+                      class="glass-input w-full px-3.5 py-2.5 text-sm tabular-nums"
+                    />
+                  </div>
+                  <button type="submit" id="budgetsSaveBtn" class="btn-primary-pill px-6 py-2.5 text-xs">
+                    Update Allowance
+                  </button>
+                </form>
+              </div>
+
+              <!-- Category Distribution Bars -->
+              <div class="lg:col-span-5 glass-card p-6 space-y-4">
+                <div>
+                  <div class="micro-label">Category Distribution</div>
+                  <h2 class="text-base font-semibold text-white mt-0.5">Share of monthly allowance</h2>
+                </div>
+                <div id="budgetsCategoryBars" class="space-y-4 pt-2">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- =================================================================== -->
+          <!-- VIEW 4: REPORTS (ENLARGED ANALYTICS & INSIGHTS)                     -->
+          <!-- =================================================================== -->
+          <section id="view-reports" class="view-section hidden space-y-5">
+            <!-- Key Insights Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="glass-card p-5">
+                <div class="micro-label">Highest Spending Category</div>
+                <div id="repTopCategory" class="text-xl font-bold text-white mt-1.5">—</div>
+                <div id="repTopCategoryAmt" class="text-xs text-[#8ca3ff] tabular-nums mt-0.5">EGP 0.00</div>
+              </div>
+              <div class="glass-card p-5">
+                <div class="micro-label">Average Expense Size</div>
+                <div id="repAvgExpense" class="text-xl font-bold text-white tabular-nums mt-1.5">EGP 0.00</div>
+                <div id="repTxTotalCount" class="text-xs text-[#8f96aa] mt-0.5">Across 0 expenses</div>
+              </div>
+              <div class="glass-card p-5">
+                <div class="micro-label">Days Remaining in Month</div>
+                <div id="repDaysLeft" class="text-xl font-bold text-white tabular-nums mt-1.5">—</div>
+                <div id="repDailyPace" class="text-xs text-[#8f96aa] tabular-nums mt-0.5">Safe pace: EGP 0.00 / day</div>
+              </div>
+            </div>
+
+            <!-- Side-by-Side Enlarged Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-5 glass-card p-6">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <div class="micro-label">Category Split</div>
+                    <h2 class="text-base font-semibold text-white mt-0.5">Spending Distribution</h2>
+                  </div>
+                  <div class="inline-flex p-0.5 rounded-full bg-white/[0.06] border border-white/[0.08]">
+                    <button type="button" id="btnReportDoughnut" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-[#090b10]">Doughnut</button>
+                    <button type="button" id="btnReportPie" class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#8f96aa] hover:text-white">Pie</button>
+                  </div>
+                </div>
+                <div class="relative h-64 w-full flex items-center justify-center">
+                  <canvas id="reportCategoryChart"></canvas>
+                </div>
+              </div>
+
+              <div class="lg:col-span-7 glass-card p-6">
+                <div class="mb-4">
+                  <div class="micro-label">Daily Trend</div>
+                  <h2 class="text-base font-semibold text-white mt-0.5">Daily Spending Velocity</h2>
+                </div>
+                <div class="relative h-64 w-full">
+                  <canvas id="reportDailyChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== LOG EXPENSE GLASS MODAL ==================== -->
+  <div id="logModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
+    <div class="glass-card w-full max-w-md p-6 border-white/[0.14] shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <div class="micro-label">New Transaction</div>
+          <h2 id="logModalTitle" class="text-base font-bold text-white mt-0.5">Log Expense</h2>
+        </div>
+        <button id="closeLogModalBtn" type="button" class="p-1.5 rounded-lg text-[#8f96aa] hover:text-white hover:bg-white/10" aria-label="Close modal">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="modalExpenseForm" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="mAmount" class="block text-xs font-medium text-[#8f96aa] mb-1">Amount (EGP)</label>
+            <input type="number" id="mAmount" step="0.01" min="0.01" required placeholder="250.00" class="glass-input w-full px-3 py-2 text-sm tabular-nums" />
+          </div>
+          <div>
+            <label for="mDate" class="block text-xs font-medium text-[#8f96aa] mb-1">Date</label>
+            <input type="date" id="mDate" value="2026-12-19" required class="glass-input w-full px-3 py-2 text-xs tabular-nums" />
+          </div>
+        </div>
+
+        <div>
+          <label for="mCategory" class="block text-xs font-medium text-[#8f96aa] mb-1">Category</label>
+          <select id="mCategory" class="glass-input w-full px-3 py-2 text-sm">
+            <option value="Food" class="bg-[#11141d]">Food</option>
+            <option value="Rent" class="bg-[#11141d]">Rent</option>
+            <option value="Books" class="bg-[#11141d]">Books</option>
+            <option value="Transport" class="bg-[#11141d]">Transport</option>
+            <option value="Other" class="bg-[#11141d]">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="mDescription" class="block text-xs font-medium text-[#8f96aa] mb-1">Description <span class="text-[#5e667b]">(optional)</span></label>
+          <input type="text" id="mDescription" maxlength="120" placeholder="Lunch, books, transport..." class="glass-input w-full px-3 py-2 text-sm" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" id="cancelLogModalBtn" class="btn-glass-pill px-4 py-2 text-xs">Cancel</button>
+          <button type="submit" id="mSubmitBtn" class="btn-primary-pill px-5 py-2 text-xs inline-flex items-center gap-2">
+            <svg id="mSpinner" class="hidden animate-spin w-3.5 h-3.5 text-[#090b10]" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+            <span>Log Expense</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATIONS CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CONFIGURATION & CATEGORY DESIGN TOKENS
+    // =========================================================================
+    const API_BASE_URL = "https://lsapdygrx2hh7f2mpp4dqr5u2i0mtawr.lambda-url.us-east-1.on.aws";
+
+    const CATEGORIES = ["Food", "Rent", "Books", "Transport", "Other"];
+
+    const CATEGORY_META = {
+      Food:      { color: "#f59e42", softBg: "rgba(245, 158, 66, 0.14)", border: "rgba(245, 158, 66, 0.30)" },
+      Rent:      { color: "#8ca3ff", softBg: "rgba(140, 163, 255, 0.14)", border: "rgba(140, 163, 255, 0.30)" },
+      Books:     { color: "#a78bfa", softBg: "rgba(167, 139, 250, 0.14)", border: "rgba(167, 139, 250, 0.30)" },
+      Transport: { color: "#38bdf8", softBg: "rgba(56, 189, 248, 0.14)", border: "rgba(56, 189, 248, 0.30)" },
+      Other:     { color: "#94a3b8", softBg: "rgba(148, 163, 184, 0.14)", border: "rgba(148, 163, 184, 0.30)" },
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      activeView: "overview", // 'overview' | 'transactions' | 'budgets' | 'reports'
+      selectedMonth: "2026-12",
+      demoMode: false,
+      chartType: "doughnut", // 'doughnut' | 'pie'
+      searchQuery: "",
+      categoryFilter: "ALL",
+      txSort: "date_desc",
+      summary: null,
+      expenses: [],
+      charts: {
+        dailyBar: null,
+        overviewCat: null,
+        reportCat: null,
+        reportDaily: null,
+      },
+      // Realistic local Demo Mode store (only used if user enables Demo Mode)
+      mockStore: {
+        "2026-12": {
+          monthly_allowance: 5000,
+          alert_sent: false,
+          expenses: [
+            { id: 101, amount: 1800, category: "Rent",      description: "Student dorm monthly share",  expense_date: "2026-12-01" },
+            { id: 102, amount: 420,  category: "Books",     description: "AWS Cloud Architecture book", expense_date: "2026-12-04" },
+            { id: 103, amount: 315,  category: "Food",      description: "Weekly groceries",            expense_date: "2026-12-08" },
+            { id: 104, amount: 190,  category: "Transport", description: "Campus shuttle & Uber",       expense_date: "2026-12-12" },
+            { id: 105, amount: 250,  category: "Food",      description: "Team lunch after lab",        expense_date: "2026-12-16" },
+            { id: 106, amount: 280,  category: "Other",     description: "USB-C hub & notebook",        expense_date: "2026-12-19" },
+          ],
+        },
+      },
+      mockNextId: 107,
+    };
+
+    // =========================================================================
+    // 3. HELPER UTILITIES
+    // =========================================================================
+    function formatEGP(val, decimals = 2) {
+      const n = Number(val) || 0;
+      const abs = Math.abs(n).toLocaleString("en-US", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+      return n < 0 ? `-EGP ${abs}` : `EGP ${abs}`;
+    }
+
+    function formatMonthLong(ym) {
+      const [y, m] = String(ym || "2026-12").split("-").map(Number);
+      const d = new Date(y || 2026, (m || 12) - 1, 1);
+      return d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    }
+
+    function formatMonthShortUpper(ym) {
+      const [y, m] = String(ym || "2026-12").split("-").map(Number);
+      const d = new Date(y || 2026, (m || 12) - 1, 1);
+      return d.toLocaleDateString("en-US", { month: "short", year: "numeric" }).toUpperCase();
+    }
+
+    function getDaysInMonth(ym) {
+      const [y, m] = String(ym || "2026-12").split("-").map(Number);
+      return new Date(y || 2026, m || 12, 0).getDate();
+    }
+
+    function normalizeDate(exp) {
+      const raw = exp.expense_date || exp.date || "";
+      return raw ? String(raw).split("T")[0].slice(0, 10) : "—";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getCategoryMeta(cat) {
+      return CATEGORY_META[cat] || CATEGORY_META.Other;
+    }
+
+    function getUtilizationColor(pct) {
+      if (pct >= 80) return "#ef4444"; // Mandatory red at >= 80%
+      if (pct >= 65) return "#f59e42"; // Warm amber
+      return "#8ca3ff";                // Oriel periwinkle
+    }
+
+    function setGreeting() {
+      const h = new Date().getHours();
+      let word = "Good evening";
+      if (h < 12) word = "Good morning";
+      else if (h < 18) word = "Good afternoon";
+      document.getElementById("greetingTitle").textContent = `${word}, Student`;
+      document.getElementById("greetingSubtitle").textContent =
+        `Here's how your allowance is tracking in ${formatMonthLong(state.selectedMonth)}.`;
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const palette = {
+        success: "bg-[#141926]/95 border-emerald-500/35 text-white",
+        error:   "bg-[#261219]/95 border-[#ff4d67]/45 text-rose-100",
+        warning: "bg-[#261c11]/95 border-[#f59e42]/45 text-amber-100",
+        info:    "bg-[#141a2e]/95 border-[#8ca3ff]/40 text-white",
+      };
+      const toast = document.createElement("div");
+      toast.className = `toast-enter pointer-events-auto backdrop-blur-xl border rounded-2xl px-4 py-3 shadow-2xl flex items-center justify-between gap-3 text-xs font-medium ${palette[type] || palette.success}`;
+      toast.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <button type="button" class="text-white/60 hover:text-white shrink-0" aria-label="Close">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      `;
+      toast.querySelector("button").addEventListener("click", () => toast.remove());
+      container.appendChild(toast);
+      setTimeout(() => { if (toast.isConnected) toast.remove(); }, 4200);
+    }
+
+    function setConnectionStatus(status) {
+      const pill = document.getElementById("headerStatusPill");
+      const dot = document.getElementById("sidebarLiveDot");
+      const txt = document.getElementById("sidebarLiveText");
+
+      if (status === "live") {
+        pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25";
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>AWS Live · us-east-1</span>`;
+        dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]";
+        txt.textContent = "AWS Serverless · us-east-1";
+      } else if (status === "demo") {
+        pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#8ca3ff]/15 text-[#8ca3ff] border border-[#8ca3ff]/30";
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#8ca3ff]"></span><span>Demo Mode · Local</span>`;
+        dot.className = "w-1.5 h-1.5 rounded-full bg-[#8ca3ff]";
+        txt.textContent = "Local Demo Sandbox";
+      } else if (status === "offline") {
+        pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-500/15 text-rose-300 border border-rose-500/30";
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span><span>API Offline</span>`;
+        dot.className = "w-1.5 h-1.5 rounded-full bg-rose-400";
+        txt.textContent = "AWS API Unreachable";
+      } else {
+        pill.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/25";
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span><span>Syncing AWS...</span>`;
+      }
+
+      // Sync sidebar Demo/Live button
+      const dDot = document.getElementById("demoToggleDot");
+      const dLbl = document.getElementById("demoToggleLabel");
+      if (state.demoMode) {
+        dDot.className = "w-1.5 h-1.5 rounded-full bg-[#8ca3ff]";
+        dLbl.textContent = "Mode: Demo";
+      } else {
+        dDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+        dLbl.textContent = "Mode: AWS Live";
+      }
+    }
+
+    function syncExpenseDateInputs(ym) {
+      const def = ym === "2026-12" ? "2026-12-19" : `${ym}-01`;
+      document.getElementById("qDate").value = def;
+      document.getElementById("mDate").value = def;
+    }
+
+    // =========================================================================
+    // 4. MOCK DATA ENGINE (ONLY WHEN DEMO MODE IS ENABLED)
+    // =========================================================================
+    function getMockSummary(month) {
+      if (!state.mockStore[month]) {
+        state.mockStore[month] = { monthly_allowance: 5000, alert_sent: false, expenses: [] };
+      }
+      const bucket = state.mockStore[month];
+      const allowance = Number(bucket.monthly_allowance) || 0;
+      const byCategory = {};
+      let totalSpent = 0;
+
+      bucket.expenses.forEach((e) => {
+        const amt = Number(e.amount) || 0;
+        totalSpent += amt;
+        byCategory[e.category] = (byCategory[e.category] || 0) + amt;
+      });
+
+      const remaining = allowance - totalSpent;
+      const percentUsed = allowance > 0 ? (totalSpent / allowance) * 100 : 0;
+
+      return {
+        month,
+        monthly_allowance: allowance,
+        total_spent: totalSpent,
+        remaining,
+        percent_used: Number(percentUsed.toFixed(1)),
+        by_category: byCategory,
+        expenses: [...bucket.expenses].sort((a, b) => normalizeDate(b).localeCompare(normalizeDate(a))),
+      };
+    }
+
+    // =========================================================================
+    // 5. LIVE AWS LAMBDA API LAYER
+    // =========================================================================
+    async function fetchSummary(month) {
+      const refreshIcon = document.getElementById("sidebarRefreshIcon");
+      refreshIcon.classList.add("animate-spin");
+      document.getElementById("apiOfflineBanner").classList.add("hidden");
+
+      if (state.demoMode) {
+        setConnectionStatus("demo");
+        await new Promise((r) => setTimeout(r, 180));
+        applySummary(getMockSummary(month));
+        refreshIcon.classList.remove("animate-spin");
+        return;
+      }
+
+      setConnectionStatus("loading");
+      try {
+        const res = await fetch(`${API_BASE_URL}/summary?month=${encodeURIComponent(month)}`, {
+          method: "GET",
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        setConnectionStatus("live");
+        applySummary(data);
+      } catch (err) {
+        console.error("GET /summary error:", err);
+        setConnectionStatus("offline");
+        document.getElementById("apiOfflineMsg").textContent =
+          `Could not reach ${API_BASE_URL}/summary?month=${month} (${err.message}). If the AWS Learner Lab sandbox is paused, switch to Demo Mode to test the UI.`;
+        document.getElementById("apiOfflineBanner").classList.remove("hidden");
+
+        if (!state.summary) {
+          applySummary({
+            month,
+            monthly_allowance: 0,
+            total_spent: 0,
+            remaining: 0,
+            percent_used: 0,
+            by_category: {},
+            expenses: [],
+          });
+        }
+      } finally {
+        refreshIcon.classList.remove("animate-spin");
+      }
+    }
+
+    async function apiPostBudget(monthYear, allowance) {
+      if (state.demoMode) {
+        if (!state.mockStore[monthYear]) {
+          state.mockStore[monthYear] = { monthly_allowance: 0, alert_sent: false, expenses: [] };
+        }
+        state.mockStore[monthYear].monthly_allowance = Number(allowance);
+        state.mockStore[monthYear].alert_sent = false;
+        return { message: "Budget updated" };
+      }
+
+      const res = await fetch(`${API_BASE_URL}/budget`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          month_year: monthYear,
+          monthly_allowance: Number(allowance),
+        }),
+      });
+      if (!res.ok) throw new Error(await res.text() || `HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function apiPostExpense(payload) {
+      if (state.demoMode) {
+        const ym = payload.expense_date.slice(0, 7);
+        if (!state.mockStore[ym]) {
+          state.mockStore[ym] = { monthly_allowance: 5000, alert_sent: false, expenses: [] };
+        }
+        const bucket = state.mockStore[ym];
+        bucket.expenses.unshift({
+          id: state.mockNextId++,
+          amount: Number(payload.amount),
+          category: payload.category,
+          description: payload.description,
+          expense_date: payload.expense_date,
+        });
+        const total = bucket.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const pct = bucket.monthly_allowance > 0 ? (total / bucket.monthly_allowance) * 100 : 0;
+        let alertTriggered = false;
+        if (pct >= 80 && !bucket.alert_sent) {
+          bucket.alert_sent = true;
+          alertTriggered = true;
+        }
+        return { message: "Expense added", alert_triggered: alertTriggered };
+      }
+
+      const res = await fetch(`${API_BASE_URL}/expenses`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(await res.text() || `HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function apiDeleteExpense(id) {
+      if (state.demoMode) {
+        const bucket = state.mockStore[state.selectedMonth];
+        if (bucket) {
+          bucket.expenses = bucket.expenses.filter((e) => Number(e.id) !== Number(id));
+        }
+        return { message: "Expense deleted" };
+      }
+
+      const res = await fetch(`${API_BASE_URL}/expenses?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error(await res.text() || `HTTP ${res.status}`);
+      return res.json();
+    }
+
+    // =========================================================================
+    // 6. DATA NORMALIZATION & MASTER RENDER
+    // =========================================================================
+    function applySummary(raw) {
+      const allowance = Number(raw.monthly_allowance) || 0;
+      const totalSpent = Number(raw.total_spent) || 0;
+      const remaining = raw.remaining !== undefined ? (Number(raw.remaining) || 0) : (allowance - totalSpent);
+      const percentUsed = raw.percent_used !== undefined
+        ? (Number(raw.percent_used) || 0)
+        : (allowance > 0 ? (totalSpent / allowance) * 100 : 0);
+      const byCategory = (raw.by_category && typeof raw.by_category === "object") ? raw.by_category : {};
+      const expenses = Array.isArray(raw.expenses) ? raw.expenses : [];
+
+      state.summary = {
+        month: raw.month || state.selectedMonth,
+        monthly_allowance: allowance,
+        total_spent: totalSpent,
+        remaining,
+        percent_used: percentUsed,
+        by_category: byCategory,
+      };
+      state.expenses = expenses;
+
+      setGreeting();
+      renderSidebar();
+      renderPersistentWarning();
+      renderOverviewHero();
+      renderOverviewBreakdown();
+      renderVirtualCard();
+      renderTables();
+      renderBudgetsView();
+      renderReportsView();
+    }
+
+    // =========================================================================
+    // 7. RENDERERS
+    // =========================================================================
+    function renderSidebar() {
+      const { monthly_allowance, remaining, percent_used, by_category } = state.summary;
+
+      // Tx count badge & budget alert dot
+      document.getElementById("navTxCount").textContent = String(state.expenses.length);
+      document.getElementById("navBudgetAlertDot").classList.toggle("hidden", percent_used < 80);
+
+      // Categories list
+      const catContainer = document.getElementById("sidebarCategories");
+      const resetBtn = document.getElementById("clearSidebarCatBtn");
+      resetBtn.classList.toggle("hidden", state.categoryFilter === "ALL");
+
+      catContainer.innerHTML = CATEGORIES.map((cat) => {
+        const meta = getCategoryMeta(cat);
+        const amt = Number(by_category[cat]) || 0;
+        const active = state.categoryFilter === cat;
+        return `
+          <button
+            type="button"
+            data-sidebar-cat="${cat}"
+            class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition ${
+              active ? "bg-white/[0.10] text-white" : "text-[#8f96aa] hover:bg-white/[0.05] hover:text-white"
+            }"
+          >
+            <span class="flex items-center gap-2.5 truncate">
+              <span class="w-2.5 h-2.5 rounded-[4px] shrink-0" style="background-color: ${meta.color}"></span>
+              <span class="truncate font-medium">${cat}</span>
+            </span>
+            <span class="tabular-nums text-[11px] ${amt > 0 ? "text-[#d6dae8]" : "text-[#5e667b]"}">${formatEGP(amt, 0)}</span>
+          </button>
+        `;
+      }).join("");
+
+      // Bottom Usage Widget
+      document.getElementById("sidebarUsageMonth").textContent = `${formatMonthShortUpper(state.selectedMonth)} USAGE`;
+      document.getElementById("sidebarUsagePct").textContent = `${Math.round(percent_used)}%`;
+      const bar = document.getElementById("sidebarUsageBar");
+      bar.style.width = `${Math.min(Math.max(percent_used, 0), 100)}%`;
+      bar.style.backgroundColor = getUtilizationColor(percent_used);
+
+      const sub = document.getElementById("sidebarUsageSub");
+      if (percent_used >= 80 && monthly_allowance > 0) {
+        sub.textContent = remaining < 0
+          ? `Over by ${formatEGP(Math.abs(remaining), 0)} · SNS Active`
+          : `${formatEGP(remaining, 0)} left · SNS Alert`;
+        sub.className = "text-[11px] text-[#ff8da0] mt-2 truncate tabular-nums font-medium";
+      } else {
+        sub.textContent = `${formatEGP(remaining, 0)} remaining`;
+        sub.className = "text-[11px] text-[#8f96aa] mt-2 truncate tabular-nums";
+      }
+    }
+
+    function renderPersistentWarning() {
+      const { percent_used, remaining, monthly_allowance } = state.summary;
+      const banner = document.getElementById("persistentWarningBanner");
+      const text = document.getElementById("persistentWarningText");
+
+      if (monthly_allowance > 0 && percent_used >= 80) {
+        banner.classList.remove("hidden");
+        if (percent_used >= 100) {
+          text.textContent = `Budget exceeded (${percent_used.toFixed(1)}% used) — you are over your ${state.selectedMonth} allowance by ${formatEGP(Math.abs(remaining))}.`;
+        } else {
+          text.textContent = `Warning: You have used ${percent_used.toFixed(1)}% of your ${state.selectedMonth} allowance (${formatEGP(remaining)} remaining).`;
+        }
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    function renderOverviewHero() {
+      const { monthly_allowance, total_spent, remaining, percent_used, by_category } = state.summary;
+
+      document.getElementById("heroMonthLabel").textContent = formatMonthLong(state.selectedMonth);
+      document.getElementById("heroSpendSkeleton").classList.add("hidden");
+      const heroVal = document.getElementById("heroSpendValue");
+      heroVal.classList.remove("hidden");
+      heroVal.textContent = formatEGP(total_spent);
+
+      // Percent Pill
+      const pill = document.getElementById("heroPercentPill");
+      pill.textContent = `${percent_used.toFixed(1)}% of allowance`;
+      if (percent_used >= 80) {
+        pill.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold tabular-nums bg-[#ef4444]/18 text-[#ff8da0] border border-[#ef4444]/35";
+      } else if (percent_used >= 65) {
+        pill.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold tabular-nums bg-[#f59e42]/18 text-[#f59e42] border border-[#f59e42]/35";
+      } else {
+        pill.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold tabular-nums bg-[#8ca3ff]/15 text-[#8ca3ff] border border-[#8ca3ff]/25";
+      }
+
+      // Allowance & Remaining
+      document.getElementById("heroAllowanceValue").textContent = formatEGP(monthly_allowance);
+      const remEl = document.getElementById("heroRemainingValue");
+      remEl.textContent = formatEGP(remaining);
+      remEl.className = `text-base sm:text-lg font-semibold tabular-nums mt-1 ${remaining < 0 ? "text-[#ff4d67]" : "text-emerald-400"}`;
+
+      // Progress Bar
+      const bar = document.getElementById("heroProgressBar");
+      bar.style.width = `${Math.min(Math.max(percent_used, 0), 100)}%`;
+      bar.style.backgroundColor = getUtilizationColor(percent_used);
+
+      // 5-Column Category Strip
+      document.getElementById("heroCategoryStrip").innerHTML = CATEGORIES.map((cat) => {
+        const meta = getCategoryMeta(cat);
+        const amt = Number(by_category[cat]) || 0;
+        return `
+          <div>
+            <div class="flex items-center gap-1.5 text-[11px] text-[#8f96aa]">
+              <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${meta.color}"></span>
+              <span>${cat}</span>
+            </div>
+            <div class="text-sm font-semibold text-white tabular-nums mt-0.5">${formatEGP(amt, 0)}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Daily Spending Bar Chart
+      renderDailyBarChart("dailyBarChart", "dailyBar");
+    }
+
+    function buildDailySeries() {
+      const daysCount = getDaysInMonth(state.selectedMonth);
+      const totals = Array(daysCount).fill(0);
+      state.expenses.forEach((e) => {
+        const dStr = normalizeDate(e);
+        if (dStr.startsWith(state.selectedMonth)) {
+          const dayNum = parseInt(dStr.slice(8, 10), 10);
+          if (dayNum >= 1 && dayNum <= daysCount) {
+            totals[dayNum - 1] += Number(e.amount) || 0;
+          }
+        }
+      });
+      return {
+        labels: Array.from({ length: daysCount }, (_, i) => String(i + 1)),
+        totals,
+      };
+    }
+
+    function renderDailyBarChart(canvasId, chartKey) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      if (state.charts[chartKey]) {
+        state.charts[chartKey].destroy();
+        state.charts[chartKey] = null;
+      }
+
+      const { labels, totals } = buildDailySeries();
+      const maxVal = Math.max(...totals, 0);
+      const peakIndex = maxVal > 0 ? totals.indexOf(maxVal) : -1;
+
+      const bgColors = totals.map((val, idx) => {
+        if (idx === peakIndex && val > 0) return "#8ca3ff";
+        if (val > 0) return "rgba(255, 255, 255, 0.22)";
+        return "rgba(255, 255, 255, 0.06)";
+      });
+
+      state.charts[chartKey] = new Chart(canvas.getContext("2d"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            data: totals.map((v) => (v > 0 ? v : maxVal > 0 ? maxVal * 0.04 : 10)),
+            backgroundColor: bgColors,
+            hoverBackgroundColor: "#8ca3ff",
+            borderRadius: 6,
+            borderSkipped: false,
+            barPercentage: 0.72,
+            categoryPercentage: 0.85,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "rgba(13, 16, 24, 0.95)",
+              borderColor: "rgba(255, 255, 255, 0.12)",
+              borderWidth: 1,
+              padding: 10,
+              cornerRadius: 10,
+              callbacks: {
+                title: (items) => `${state.selectedMonth}-${String(items[0].label).padStart(2, "0")}`,
+                label: (ctx) => ` ${formatEGP(totals[ctx.dataIndex])}`,
+              },
+            },
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { display: false },
+              ticks: {
+                color: "#5e667b",
+                font: { size: 10 },
+                callback: function(val, idx) {
+                  const day = idx + 1;
+                  if (day === 1 || day === 15 || day === labels.length) return `Day ${day}`;
+                  return "";
+                },
+              },
+            },
+            y: {
+              display: false,
+              beginAtZero: true,
+            },
+          },
+        },
+      });
+    }
+
+    function renderOverviewBreakdown() {
+      const entries = Object.entries(state.summary.by_category)
+        .map(([cat, amt]) => [cat, Number(amt) || 0])
+        .filter(([, amt]) => amt > 0)
+        .sort((a, b) => b[1] - a[1]);
+
+      const emptyEl = document.getElementById("overviewChartEmpty");
+      const wrapEl = document.getElementById("overviewChartWrap");
+
+      if (entries.length === 0) {
+        emptyEl.classList.remove("hidden");
+        wrapEl.classList.add("hidden");
+        if (state.charts.overviewCat) {
+          state.charts.overviewCat.destroy();
+          state.charts.overviewCat = null;
+        }
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      wrapEl.classList.remove("hidden");
+
+      const total = entries.reduce((s, [, v]) => s + v, 0);
+      document.getElementById("doughnutCenterOverlay").classList.toggle("hidden", state.chartType !== "doughnut");
+      document.getElementById("doughnutCenterAmount").textContent = formatEGP(total, 0);
+      document.getElementById("doughnutCenterCats").textContent = `${entries.length} ${entries.length === 1 ? "category" : "categories"}`;
+
+      renderCategoryPieOrDoughnut("overviewCategoryChart", "overviewCat", entries, total);
+
+      // Budget Share slim bars
+      document.getElementById("overviewBudgetShareBars").innerHTML = entries.map(([cat, amt]) => {
+        const meta = getCategoryMeta(cat);
+        const pct = total > 0 ? (amt / total) * 100 : 0;
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="text-[#d6dae8] font-medium">${escapeHtml(cat)}</span>
+              <span class="text-[#8f96aa] tabular-nums">${pct.toFixed(0)}% · ${formatEGP(amt, 0)}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500" style="width: ${pct.toFixed(1)}%; background-color: ${meta.color}"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCategoryPieOrDoughnut(canvasId, chartKey, entries, total) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      if (state.charts[chartKey]) {
+        state.charts[chartKey].destroy();
+        state.charts[chartKey] = null;
+      }
+      if (!entries.length) return;
+
+      const labels = entries.map(([c]) => c);
+      const values = entries.map(([, v]) => v);
+      const colors = labels.map((c) => getCategoryMeta(c).color);
+
+      state.charts[chartKey] = new Chart(canvas.getContext("2d"), {
+        type: state.chartType,
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: colors,
+            borderColor: "#11141d",
+            borderWidth: 2,
+            hoverOffset: 6,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: state.chartType === "doughnut" ? "68%" : "0%",
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "rgba(13, 16, 24, 0.95)",
+              borderColor: "rgba(255, 255, 255, 0.12)",
+              borderWidth: 1,
+              padding: 10,
+              cornerRadius: 10,
+              callbacks: {
+                label: (ctx) => {
+                  const v = Number(ctx.raw) || 0;
+                  const pct = total > 0 ? ((v / total) * 100).toFixed(1) : "0.0";
+                  return ` ${ctx.label}: ${formatEGP(v)} (${pct}%)`;
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    function renderVirtualCard() {
+      const { monthly_allowance, total_spent, percent_used } = state.summary;
+      document.getElementById("virtualCardAllowance").textContent = formatEGP(monthly_allowance);
+      document.getElementById("virtualCardMonth").textContent = state.selectedMonth;
+      document.getElementById("virtualCardUsageText").textContent = `${formatEGP(total_spent, 0)} of ${formatEGP(monthly_allowance, 0)}`;
+      const bar = document.getElementById("virtualCardBar");
+      bar.style.width = `${Math.min(Math.max(percent_used, 0), 100)}%`;
+      bar.style.backgroundColor = getUtilizationColor(percent_used);
+
+      document.getElementById("virtualAllowanceInput").value = monthly_allowance > 0 ? monthly_allowance : "";
+    }
+
+    function getFilteredExpenses(applySort = false) {
+      const q = state.searchQuery.trim().toLowerCase();
+      const cat = state.categoryFilter;
+
+      let list = state.expenses.filter((item) => {
+        const matchCat = cat === "ALL" || item.category === cat;
+        const desc = String(item.description || "").toLowerCase();
+        const cStr = String(item.category || "").toLowerCase();
+        const matchQ = !q || desc.includes(q) || cStr.includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (applySort) {
+        list = [...list].sort((a, b) => {
+          if (state.txSort === "date_asc") return normalizeDate(a).localeCompare(normalizeDate(b));
+          if (state.txSort === "amount_desc") return (Number(b.amount) || 0) - (Number(a.amount) || 0);
+          if (state.txSort === "amount_asc") return (Number(a.amount) || 0) - (Number(b.amount) || 0);
+          return normalizeDate(b).localeCompare(normalizeDate(a));
+        });
+      }
+      return list;
+    }
+
+    function buildTableRowsHtml(list) {
+      return list.map((item) => {
+        const meta = getCategoryMeta(item.category);
+        const desc = item.description && String(item.description).trim()
+          ? escapeHtml(item.description.trim())
+          : `<span class="text-[#5e667b]">No description</span>`;
+        const dateStr = normalizeDate(item);
+        const amtStr = formatEGP(item.amount);
+        return `
+          <tr class="hover:bg-white/[0.03] transition">
+            <td class="py-3.5 px-5">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background: ${meta.softBg}; border: 1px solid ${meta.border}">
+                  <span class="w-2 h-2 rounded-full" style="background-color: ${meta.color}"></span>
+                </div>
+                <span class="font-medium text-white truncate max-w-[220px]">${desc}</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium" style="background: ${meta.softBg}; color: ${meta.color}; border: 1px solid ${meta.border}">
+                <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${meta.color}"></span>
+                ${escapeHtml(item.category || "Other")}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-[#8f96aa] tabular-nums whitespace-nowrap">${escapeHtml(dateStr)}</td>
+            <td class="py-3.5 px-4 text-right font-semibold text-white tabular-nums whitespace-nowrap">${amtStr}</td>
+            <td class="py-3.5 px-5 text-right whitespace-nowrap">
+              <button
+                type="button"
+                data-delete-id="${escapeHtml(item.id)}"
+                class="delete-row-btn p-1.5 rounded-lg text-[#5e667b] hover:text-[#ff4d67] hover:bg-[#ff4d67]/12 disabled:opacity-40 transition"
+                title="Delete expense"
+                aria-label="Delete expense"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                </svg>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderTables() {
+      // Sync dropdowns
+      document.getElementById("overviewCategoryFilter").value = state.categoryFilter;
+      document.getElementById("txCategoryFilter").value = state.categoryFilter;
+
+      // Overview table (latest 8)
+      const ovList = getFilteredExpenses(false);
+      document.getElementById("overviewTableCount").textContent = String(ovList.length);
+      const ovBody = document.getElementById("overviewTableBody");
+      const ovEmpty = document.getElementById("overviewTableEmpty");
+      if (ovList.length === 0) {
+        ovBody.innerHTML = "";
+        ovEmpty.classList.remove("hidden");
+      } else {
+        ovEmpty.classList.add("hidden");
+        ovBody.innerHTML = buildTableRowsHtml(ovList.slice(0, 8));
+      }
+
+      // Full Transactions View table
+      const txList = getFilteredExpenses(true);
+      const txSum = txList.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      document.getElementById("txMonthLabel").textContent = state.selectedMonth;
+      document.getElementById("txStatCount").textContent = String(txList.length);
+      document.getElementById("txStatTotal").textContent = formatEGP(txSum);
+      document.getElementById("txStatAvg").textContent = formatEGP(txList.length ? txSum / txList.length : 0);
+
+      const txBody = document.getElementById("txTableBody");
+      const txEmpty = document.getElementById("txTableEmpty");
+      if (txList.length === 0) {
+        txBody.innerHTML = "";
+        txEmpty.classList.remove("hidden");
+      } else {
+        txEmpty.classList.add("hidden");
+        txBody.innerHTML = buildTableRowsHtml(txList);
+      }
+    }
+
+    function renderBudgetsView() {
+      const { monthly_allowance, total_spent, remaining, percent_used, by_category } = state.summary;
+      document.getElementById("budgetsMonthLabel").textContent = state.selectedMonth;
+      document.getElementById("budgetsPctBig").textContent = `${percent_used.toFixed(1)}%`;
+      document.getElementById("budgetsSnsTriggerAmt").textContent = formatEGP(monthly_allowance * 0.8);
+      document.getElementById("budgetsSpentVal").textContent = formatEGP(total_spent);
+      document.getElementById("budgetsRemainingVal").textContent = formatEGP(remaining);
+      document.getElementById("budgetsRemainingVal").className =
+        `text-sm font-semibold tabular-nums mt-0.5 ${remaining < 0 ? "text-[#ff4d67]" : "text-emerald-400"}`;
+
+      const daysInMonth = getDaysInMonth(state.selectedMonth);
+      const safeDaily = remaining > 0 ? remaining / daysInMonth : 0;
+      document.getElementById("budgetsSafeDaily").textContent = `${formatEGP(safeDaily)} / day`;
+
+      const bar = document.getElementById("budgetsProgressBar");
+      bar.style.width = `${Math.min(Math.max(percent_used, 0), 100)}%`;
+      bar.style.backgroundColor = getUtilizationColor(percent_used);
+
+      document.getElementById("budgetsAllowanceInput").value = monthly_allowance > 0 ? monthly_allowance : "";
+
+      // Category distribution bars
+      document.getElementById("budgetsCategoryBars").innerHTML = CATEGORIES.map((cat) => {
+        const meta = getCategoryMeta(cat);
+        const amt = Number(by_category[cat]) || 0;
+        const pctOfBudget = monthly_allowance > 0 ? (amt / monthly_allowance) * 100 : 0;
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="flex items-center gap-2 font-medium text-white">
+                <span class="w-2 h-2 rounded-full" style="background-color: ${meta.color}"></span>
+                ${cat}
+              </span>
+              <span class="tabular-nums text-[#8f96aa]">${formatEGP(amt)} (${pctOfBudget.toFixed(1)}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/[0.07] overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500" style="width: ${Math.min(pctOfBudget, 100).toFixed(1)}%; background-color: ${meta.color}"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderReportsView() {
+      const { by_category, total_spent, remaining } = state.summary;
+      const entries = Object.entries(by_category)
+        .map(([c, v]) => [c, Number(v) || 0])
+        .filter(([, v]) => v > 0)
+        .sort((a, b) => b[1] - a[1]);
+
+      if (entries.length > 0) {
+        document.getElementById("repTopCategory").textContent = entries[0][0];
+        document.getElementById("repTopCategoryAmt").textContent = formatEGP(entries[0][1]);
+      } else {
+        document.getElementById("repTopCategory").textContent = "—";
+        document.getElementById("repTopCategoryAmt").textContent = "EGP 0.00";
+      }
+
+      const count = state.expenses.length;
+      document.getElementById("repAvgExpense").textContent = formatEGP(count ? total_spent / count : 0);
+      document.getElementById("repTxTotalCount").textContent = `Across ${count} ${count === 1 ? "expense" : "expenses"}`;
+
+      const daysInMonth = getDaysInMonth(state.selectedMonth);
+      const today = new Date();
+      const [y, m] = state.selectedMonth.split("-").map(Number);
+      let daysLeft = daysInMonth;
+      if (today.getFullYear() === y && today.getMonth() + 1 === m) {
+        daysLeft = Math.max(daysInMonth - today.getDate(), 1);
+      }
+      document.getElementById("repDaysLeft").textContent = `${daysLeft} days`;
+      document.getElementById("repDailyPace").textContent =
+        `Safe pace: ${formatEGP(remaining > 0 ? remaining / daysLeft : 0)} / day`;
+
+      if (state.activeView === "reports") {
+        const total = entries.reduce((s, [, v]) => s + v, 0);
+        renderCategoryPieOrDoughnut("reportCategoryChart", "reportCat", entries, total);
+        renderDailyBarChart("reportDailyChart", "reportDaily");
+      }
+    }
+
+    // =========================================================================
+    // 8. QUICK CATEGORY PILLS & VIEW SWITCHING
+    // =========================================================================
+    function renderQuickCategoryPills() {
+      const hiddenInput = document.getElementById("qCategory");
+      const current = hiddenInput.value || "Food";
+      const container = document.getElementById("qCategoryPills");
+
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const meta = getCategoryMeta(cat);
+        const sel = cat === current;
+        return `
+          <button type="button" data-qcat="${cat}" class="cat-pill ${sel ? "selected" : ""} inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium">
+            <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${meta.color}"></span>
+            <span>${cat}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function switchView(viewName) {
+      state.activeView = viewName;
+      document.querySelectorAll(".view-section").forEach((sec) => sec.classList.add("hidden"));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-view") === viewName);
+      });
+
+      // Close mobile drawer if open
+      closeMobileSidebar();
+
+      // Re-render charts for newly visible canvas
+      if (state.summary) {
+        if (viewName === "overview") {
+          renderDailyBarChart("dailyBarChart", "dailyBar");
+          renderOverviewBreakdown();
+        } else if (viewName === "reports") {
+          renderReportsView();
+        }
+      }
+    }
+
+    function setChartType(type) {
+      state.chartType = type;
+      const syncBtns = (dId, pId) => {
+        const d = document.getElementById(dId);
+        const p = document.getElementById(pId);
+        if (!d || !p) return;
+        d.className = type === "doughnut"
+          ? "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-[#090b10] transition"
+          : "px-2.5 py-1 rounded-full text-[11px] font-medium text-[#8f96aa] hover:text-white transition";
+        p.className = type === "pie"
+          ? "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-[#090b10] transition"
+          : "px-2.5 py-1 rounded-full text-[11px] font-medium text-[#8f96aa] hover:text-white transition";
+      };
+      syncBtns("btnOverviewDoughnut", "btnOverviewPie");
+      syncBtns("btnReportDoughnut", "btnReportPie");
+
+      if (state.summary) {
+        renderOverviewBreakdown();
+        if (state.activeView === "reports") renderReportsView();
+      }
+    }
+
+    // =========================================================================
+    // 9. EXPORT CSV
+    // =========================================================================
+    function exportCurrentExpensesCSV() {
+      const list = getFilteredExpenses(true);
+      if (list.length === 0) {
+        showToast("No expenses to export for this month.", "info");
+        return;
+      }
+      const headers = ["ID", "Date", "Category", "Description", "Amount (EGP)"];
+      const rows = list.map((e) => [
+        e.id ?? "",
+        normalizeDate(e),
+        e.category ?? "",
+        `"${String(e.description ?? "").replace(/"/g, '""')}"`,
+        Number(e.amount || 0).toFixed(2),
+      ]);
+      const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `student-expenses-${state.selectedMonth}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${list.length} expenses to CSV.`, "success");
+    }
+
+    // =========================================================================
+    // 10. MOBILE SIDEBAR & MODAL CONTROLS
+    // =========================================================================
+    function openMobileSidebar() {
+      document.getElementById("sidebar").classList.remove("-translate-x-full");
+      document.getElementById("sidebarBackdrop").classList.remove("hidden");
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById("sidebar").classList.add("-translate-x-full");
+      document.getElementById("sidebarBackdrop").classList.add("hidden");
+    }
+
+    function openLogModal() {
+      const m = document.getElementById("logModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      document.getElementById("mAmount").focus();
+    }
+
+    function closeLogModal() {
+      const m = document.getElementById("logModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    // =========================================================================
+    // 11. EVENT LISTENERS
+    // =========================================================================
+    function bindEvents() {
+      // Sidebar nav
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.addEventListener("click", () => switchView(btn.getAttribute("data-view")));
+      });
+      document.querySelectorAll("[data-view-jump]").forEach((btn) => {
+        btn.addEventListener("click", () => switchView(btn.getAttribute("data-view-jump")));
+      });
+
+      // Mobile drawer
+      document.getElementById("openSidebarBtn").addEventListener("click", openMobileSidebar);
+      document.getElementById("closeSidebarBtn").addEventListener("click", closeMobileSidebar);
+      document.getElementById("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
+
+      // Month selector
+      document.getElementById("monthSelector").addEventListener("change", (e) => {
+        if (!e.target.value) return;
+        state.selectedMonth = e.target.value;
+        syncExpenseDateInputs(state.selectedMonth);
+        document.getElementById("snsAlertBanner").classList.add("hidden");
+        fetchSummary(state.selectedMonth);
+      });
+
+      // Global search
+      document.getElementById("globalSearchInput").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderTables();
+      });
+
+      // Category filters (Overview, Transactions, Sidebar)
+      const onCatChange = (val) => {
+        state.categoryFilter = val;
+        renderSidebar();
+        renderTables();
+      };
+      document.getElementById("overviewCategoryFilter").addEventListener("change", (e) => onCatChange(e.target.value));
+      document.getElementById("txCategoryFilter").addEventListener("change", (e) => onCatChange(e.target.value));
+      document.getElementById("clearSidebarCatBtn").addEventListener("click", () => onCatChange("ALL"));
+      document.getElementById("sidebarCategories").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-sidebar-cat]");
+        if (!btn) return;
+        const clicked = btn.getAttribute("data-sidebar-cat");
+        onCatChange(state.categoryFilter === clicked ? "ALL" : clicked);
+      });
+
+      // Sort select
+      document.getElementById("txSortSelect").addEventListener("change", (e) => {
+        state.txSort = e.target.value;
+        renderTables();
+      });
+
+      // Export CSV
+      document.getElementById("exportCsvBtn").addEventListener("click", exportCurrentExpensesCSV);
+      document.getElementById("txExportBtn").addEventListener("click", exportCurrentExpensesCSV);
+
+      // Chart Type Toggles
+      document.getElementById("btnOverviewDoughnut").addEventListener("click", () => setChartType("doughnut"));
+      document.getElementById("btnOverviewPie").addEventListener("click", () => setChartType("pie"));
+      document.getElementById("btnReportDoughnut").addEventListener("click", () => setChartType("doughnut"));
+      document.getElementById("btnReportPie").addEventListener("click", () => setChartType("pie"));
+
+      // Demo / Live toggle & Refresh
+      document.getElementById("demoToggleBtn").addEventListener("click", () => {
+        state.demoMode = !state.demoMode;
+        showToast(state.demoMode ? "Switched to Local Demo Mode" : "Switched to Live AWS Lambda API", "info");
+        fetchSummary(state.selectedMonth);
+      });
+      document.getElementById("sidebarRefreshBtn").addEventListener("click", () => fetchSummary(state.selectedMonth));
+      document.getElementById("retryLiveBtn").addEventListener("click", () => {
+        state.demoMode = false;
+        fetchSummary(state.selectedMonth);
+      });
+      document.getElementById("switchToDemoBtn").addEventListener("click", () => {
+        state.demoMode = true;
+        showToast("Demo Mode active — all endpoints simulated locally.", "info");
+        fetchSummary(state.selectedMonth);
+      });
+
+      // Dismiss SNS Banner
+      document.getElementById("dismissSnsBtn").addEventListener("click", () => {
+        document.getElementById("snsAlertBanner").classList.add("hidden");
+      });
+
+      // Quick Category Pills
+      document.getElementById("qCategoryPills").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-qcat]");
+        if (!btn) return;
+        document.getElementById("qCategory").value = btn.getAttribute("data-qcat");
+        renderQuickCategoryPills();
+      });
+
+      // Quick Clear
+      document.getElementById("qClearBtn").addEventListener("click", () => {
+        document.getElementById("qAmount").value = "";
+        document.getElementById("qDescription").value = "";
+      });
+
+      // Quick Expense Form Submit
+      document.getElementById("quickExpenseForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const amount = Number(document.getElementById("qAmount").value);
+        const category = document.getElementById("qCategory").value;
+        const expense_date = document.getElementById("qDate").value;
+        const description = document.getElementById("qDescription").value.trim();
+
+        if (!amount || amount <= 0 || !expense_date) {
+          showToast("Enter a valid amount and date.", "error");
+          return;
+        }
+
+        const btn = document.getElementById("qSubmitBtn");
+        const sp = document.getElementById("qSpinner");
+        btn.disabled = true;
+        sp.classList.remove("hidden");
+
+        try {
+          const res = await apiPostExpense({ amount, category, description, expense_date });
+          if (res && res.alert_triggered === true) {
+            document.getElementById("snsAlertBanner").classList.remove("hidden");
+            showToast("80% threshold reached — Amazon SNS alert email sent!", "warning");
+          } else {
+            showToast(`Logged ${formatEGP(amount)} (${category}).`, "success");
+          }
+          document.getElementById("qAmount").value = "";
+          document.getElementById("qDescription").value = "";
+          await fetchSummary(state.selectedMonth);
+        } catch (err) {
+          showToast(`Failed to log expense: ${err.message}`, "error");
+        } finally {
+          btn.disabled = false;
+          sp.classList.add("hidden");
+        }
+      });
+
+      // Modal Controls & Submit
+      document.getElementById("openLogModalBtn").addEventListener("click", openLogModal);
+      document.getElementById("closeLogModalBtn").addEventListener("click", closeLogModal);
+      document.getElementById("cancelLogModalBtn").addEventListener("click", closeLogModal);
+      document.getElementById("logModal").addEventListener("click", (e) => {
+        if (e.target.id === "logModal") closeLogModal();
+      });
+
+      document.getElementById("modalExpenseForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const amount = Number(document.getElementById("mAmount").value);
+        const category = document.getElementById("mCategory").value;
+        const expense_date = document.getElementById("mDate").value;
+        const description = document.getElementById("mDescription").value.trim();
+
+        if (!amount || amount <= 0 || !expense_date) {
+          showToast("Enter a valid amount and date.", "error");
+          return;
+        }
+
+        const btn = document.getElementById("mSubmitBtn");
+        const sp = document.getElementById("mSpinner");
+        btn.disabled = true;
+        sp.classList.remove("hidden");
+
+        try {
+          const res = await apiPostExpense({ amount, category, description, expense_date });
+          closeLogModal();
+          if (res && res.alert_triggered === true) {
+            document.getElementById("snsAlertBanner").classList.remove("hidden");
+            showToast("80% threshold reached — Amazon SNS alert email sent!", "warning");
+          } else {
+            showToast(`Logged ${formatEGP(amount)} (${category}).`, "success");
+          }
+          document.getElementById("mAmount").value = "";
+          document.getElementById("mDescription").value = "";
+          await fetchSummary(state.selectedMonth);
+        } catch (err) {
+          showToast(`Failed to log expense: ${err.message}`, "error");
+        } finally {
+          btn.disabled = false;
+          sp.classList.add("hidden");
+        }
+      });
+
+      // Budget Forms (Virtual Card & Budgets View)
+      const handleBudgetSubmit = async (inputId, btnId) => {
+        const val = Number(document.getElementById(inputId).value);
+        if (isNaN(val) || val < 0) {
+          showToast("Please enter a valid monthly allowance.", "error");
+          return;
+        }
+        const btn = document.getElementById(btnId);
+        btn.disabled = true;
+        try {
+          await apiPostBudget(state.selectedMonth, val);
+          document.getElementById("snsAlertBanner").classList.add("hidden");
+          showToast(`Allowance updated to ${formatEGP(val)} for ${state.selectedMonth}.`, "success");
+          await fetchSummary(state.selectedMonth);
+        } catch (err) {
+          showToast(`Failed to update allowance: ${err.message}`, "error");
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      document.getElementById("virtualBudgetForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        handleBudgetSubmit("virtualAllowanceInput", "virtualBudgetSaveBtn");
+      });
+      document.getElementById("budgetsPageForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        handleBudgetSubmit("budgetsAllowanceInput", "budgetsSaveBtn");
+      });
+
+      // Delete Expense (Event Delegation on both tables)
+      const handleDeleteClick = async (e) => {
+        const btn = e.target.closest(".delete-row-btn");
+        if (!btn || btn.disabled) return;
+        const id = btn.getAttribute("data-delete-id");
+        if (!id) return;
+
+        btn.disabled = true;
+        btn.innerHTML = `<svg class="animate-spin w-4 h-4 text-[#ff4d67]" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>`;
+
+        try {
+          await apiDeleteExpense(id);
+          showToast("Expense deleted.", "success");
+          await fetchSummary(state.selectedMonth);
+        } catch (err) {
+          showToast(`Failed to delete expense: ${err.message}`, "error");
+          renderTables();
+        }
+      };
+      document.getElementById("overviewTableBody").addEventListener("click", handleDeleteClick);
+      document.getElementById("txTableBody").addEventListener("click", handleDeleteClick);
+    }
+
+    // =========================================================================
+    // 12. INITIALIZATION
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("monthSelector").value = state.selectedMonth;
+      syncExpenseDateInputs(state.selectedMonth);
+      renderQuickCategoryPills();
+      setGreeting();
+      bindEvents();
+      fetchSummary(state.selectedMonth);
+    });
+  </script>
+</body>
+</html>
