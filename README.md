@@ -39,3 +39,4 @@ pip3 install pymysql -t .
 # Copy backend/lambda_function.py into ~/expense-lambda, then zip & deploy:
 zip -r function.zip .
 aws lambda update-function-code --function-name ExpenseManagerAPI --zip-file fileb://function.zip
+```
